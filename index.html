@@ -1,0 +1,2644 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeshSoft Order</title>
+
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+    <style>
+        /* ========== CSS VARIABLES ========== */
+        :root {
+            --color-primary: #3B82F6;
+            --color-primary-hover: #2563EB;
+            --color-danger: #EF4444;
+            --color-danger-hover: #DC2626;
+            --color-success: #10B981;
+            --color-warning: #F59E0B;
+            --color-bg-page: #F3F4F6;
+            --color-bg-card: #FFFFFF;
+            --color-border: #E5E7EB;
+            --color-text: #1F2937;
+            --color-text-muted: #6B7280;
+            --color-stage-bg: #FFF8D8;
+            --color-stage-border: #F59E0B;
+            --shadow-soft: 0 10px 25px rgba(15, 23, 42, 0.03);
+            --shadow-medium: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* ========== RESET & BASE ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--color-bg-page);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        /* ========== TOP BAR ========== */
+        .top-bar {
+            background-color: var(--color-bg-card);
+            padding: 16px 24px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            overflow: hidden;
+        }
+
+        /* Paint splash decorative elements */
+        .top-bar::before,
+        .top-bar::after {
+            content: '';
+            position: absolute;
+            border-radius: 50% 40% 60% 30%;
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .top-bar::before {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, var(--color-primary) 0%, #60A5FA 100%);
+            top: -80px;
+            right: -50px;
+            transform: rotate(25deg);
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .top-bar::after {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(225deg, var(--color-primary) 0%, #93C5FD 100%);
+            top: -60px;
+            left: 10%;
+            transform: rotate(-15deg);
+            animation: float 10s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(25deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(30deg);
+            }
+        }
+
+        .top-bar > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .top-bar h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--color-primary);
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .top-bar h1 .brand-first {
+            color: var(--color-primary);
+        }
+
+        .top-bar h1 .brand-second {
+            color: var(--color-text);
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            transition: left 0.3s ease;
+            z-index: 0;
+        }
+
+        .btn > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+            box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn-primary::before {
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--color-primary-hover);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-bg-page);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background-color: #F3F4F6;
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary:active {
+            transform: translateY(0);
+        }
+
+        .btn-danger {
+            background-color: var(--color-danger);
+            color: white;
+            box-shadow: 0 2px 4px rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-danger:hover {
+            background-color: var(--color-danger-hover);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-danger:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(239, 68, 68, 0.3);
+        }
+
+        /* ========== VIEWS ========== */
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* ========== DASHBOARD ========== */
+        .dashboard-card {
+            background-color: var(--color-bg-card);
+            border-radius: 20px;
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dashboard-card:hover {
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .dashboard-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .dashboard-table thead {
+            background-color: #F9FAFB;
+        }
+
+        .dashboard-table th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--color-text);
+            border-bottom: 2px solid var(--color-border);
+            font-size: 14px;
+        }
+
+        .dashboard-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .product-image-cell {
+            width: 80px;
+            padding: 12px !important;
+        }
+
+        .product-image-box {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            overflow: hidden;
+            background-color: #F9FAFB;
+            border: 2px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .product-image-box:hover {
+            transform: scale(1.08);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.25);
+            border-color: var(--color-primary);
+        }
+
+        .product-image-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-image-placeholder {
+            font-size: 24px;
+            color: var(--color-text-muted);
+        }
+
+        .dashboard-table tbody tr {
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dashboard-table tbody tr:hover {
+            background-color: #F9FAFB;
+            transform: scale(1.01);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Perfect alignment for stage cells - no fosfor kayması */
+        .stage-cell {
+            padding: 0 !important;
+        }
+
+        .stage-badge-container {
+            display: inline-flex;
+            flex-direction: column;
+            gap: 2px;
+            align-items: flex-start;
+            background-color: var(--color-stage-bg);
+            border-left: 4px solid var(--color-stage-border);
+            border-radius: 10px;
+            padding: 8px 12px;
+            min-width: 140px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stage-badge-container:hover {
+            transform: translateX(2px);
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
+        }
+
+        .stage-badge-container.empty {
+            background-color: #F9FAFB;
+            border-left-color: #E5E7EB;
+        }
+
+        .stage-status {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        .stage-date {
+            font-size: 12px;
+            color: var(--color-text-muted);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--color-text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        /* ========== CREATE & DETAIL VIEWS ========== */
+        .page-header {
+            background-color: var(--color-bg-card);
+            padding: 20px 24px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .page-header:hover {
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .page-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .page-header .meta {
+            font-size: 14px;
+            color: var(--color-text-muted);
+            margin-top: 4px;
+        }
+
+        .section {
+            background-color: var(--color-bg-card);
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 24px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .section:hover {
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--color-text);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--color-text);
+        }
+
+        .form-label .required {
+            color: var(--color-danger);
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: white;
+        }
+
+        .form-input:hover,
+        .form-textarea:hover,
+        .form-select:hover {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Image upload */
+        .image-upload-area {
+            border: 2px dashed var(--color-border);
+            border-radius: 12px;
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: #FAFBFC;
+        }
+
+        .image-upload-area:hover {
+            border-color: var(--color-primary);
+            background-color: #F0F9FF;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .image-upload-area.has-image {
+            border-style: solid;
+            padding: 0;
+            background-color: transparent;
+        }
+
+        .image-upload-area.has-image:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.2);
+        }
+
+        .image-preview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+        }
+
+        .image-upload-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .image-upload-text {
+            color: var(--color-text-muted);
+            font-size: 14px;
+        }
+
+        /* Stage cards */
+        .stages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .stage-card {
+            background-color: #F9FAFB;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid var(--color-border);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stage-card:hover {
+            background-color: #FFFFFF;
+            border-color: var(--color-primary);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .stage-card-header {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--color-text);
+        }
+
+        /* History section */
+        .history-section {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--color-border);
+        }
+
+        .history-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-text-muted);
+            margin-bottom: 12px;
+        }
+
+        .history-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .history-item {
+            padding: 8px 12px;
+            background-color: white;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: var(--color-text);
+            border-left: 3px solid #E5E7EB;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .history-item:hover {
+            border-left-color: var(--color-primary);
+            background-color: #F9FAFB;
+            transform: translateX(4px);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .history-item-date {
+            font-weight: 600;
+            color: var(--color-text-muted);
+        }
+
+        .history-item-status {
+            margin-left: 8px;
+        }
+
+        .history-item-note {
+            display: block;
+            margin-top: 4px;
+            font-size: 12px;
+            color: var(--color-text-muted);
+            font-style: italic;
+        }
+
+        .history-empty {
+            padding: 12px;
+            text-align: center;
+            color: var(--color-text-muted);
+            font-size: 13px;
+            font-style: italic;
+        }
+
+        /* Bottom actions */
+        .bottom-actions {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            display: flex;
+            gap: 12px;
+            z-index: 50;
+        }
+
+        /* Detail view layout */
+        .detail-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        .detail-left {
+            /* Stages section */
+        }
+
+        .detail-right {
+            /* Summary section */
+        }
+
+        .product-summary-image {
+            width: 100%;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .summary-item {
+            margin-bottom: 16px;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .summary-value {
+            font-size: 14px;
+            color: var(--color-text);
+        }
+
+        /* Collapsible general info editor */
+        .general-info-editor {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .general-info-editor.open {
+            max-height: 1000px;
+        }
+
+        /* ========== MOBILE CARD VIEW ========== */
+        .mobile-product-card {
+            display: none;
+        }
+
+        .mobile-product-card {
+            background-color: var(--color-bg-card);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-soft);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .mobile-product-card:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .mobile-product-card:hover {
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+            transform: translateY(-2px);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .mobile-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .mobile-card-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            overflow: hidden;
+            background-color: #F9FAFB;
+            border: 2px solid var(--color-border);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mobile-card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .mobile-card-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .mobile-card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--color-text);
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        .mobile-card-meta {
+            font-size: 12px;
+            color: var(--color-text-muted);
+        }
+
+        .mobile-stages-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .mobile-stage-badge {
+            background-color: var(--color-stage-bg);
+            border-left: 3px solid var(--color-stage-border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 11px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .mobile-stage-badge:hover {
+            transform: translateX(2px);
+            box-shadow: 0 2px 6px rgba(245, 158, 11, 0.2);
+        }
+
+        .mobile-stage-badge.empty {
+            background-color: #F9FAFB;
+            border-left-color: #E5E7EB;
+        }
+
+        .mobile-stage-name {
+            font-weight: 600;
+            color: var(--color-text);
+            margin-bottom: 2px;
+        }
+
+        .mobile-stage-status {
+            font-size: 10px;
+            color: var(--color-text-muted);
+        }
+
+        /* ========== FLOATING ACTION BUTTON (MOBILE) ========== */
+        .fab {
+            display: none;
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+            font-size: 28px;
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            align-items: center;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .fab:hover {
+            background: linear-gradient(135deg, var(--color-primary) 0%, #60A5FA 100%);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        .fab:active {
+            transform: scale(0.9);
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+        }
+
+        /* ========== MOBILE OPTIMIZED INPUTS ========== */
+        .mobile-input {
+            font-size: 16px !important; /* Prevents zoom on iOS */
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .detail-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-right {
+                order: -1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            /* Top Bar Mobile */
+            .top-bar {
+                padding: 12px 16px;
+            }
+
+            .top-bar::before {
+                width: 150px;
+                height: 150px;
+                top: -60px;
+                right: -40px;
+            }
+
+            .top-bar::after {
+                width: 120px;
+                height: 120px;
+                top: -50px;
+                left: 5%;
+            }
+
+            .top-bar h1 {
+                font-size: 18px;
+            }
+
+            .top-bar .btn {
+                padding: 8px 12px;
+                font-size: 13px;
+            }
+
+            .top-bar .btn span:last-child {
+                display: none;
+            }
+
+            /* Container Mobile */
+            .container {
+                padding: 16px;
+            }
+
+            /* Dashboard Mobile - Hide table, show cards */
+            .dashboard-table {
+                display: none;
+            }
+
+            .mobile-product-card {
+                display: block;
+            }
+
+            .dashboard-card {
+                border-radius: 16px;
+                padding: 0;
+                background: transparent;
+                box-shadow: none;
+            }
+
+            /* Empty State Mobile */
+            .empty-state {
+                padding: 40px 20px;
+            }
+
+            .empty-state-icon {
+                font-size: 40px;
+            }
+
+            /* Page Header Mobile */
+            .page-header {
+                padding: 16px;
+                border-radius: 16px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .page-header h2 {
+                font-size: 20px;
+            }
+
+            .page-header .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            /* Sections Mobile */
+            .section {
+                padding: 16px;
+                border-radius: 16px;
+                margin-bottom: 16px;
+            }
+
+            .section-title {
+                font-size: 16px;
+                margin-bottom: 16px;
+            }
+
+            /* Form Inputs Mobile */
+            .form-input,
+            .form-textarea,
+            .form-select {
+                font-size: 16px !important; /* Prevents zoom on iOS */
+                padding: 14px 16px;
+                border-radius: 12px;
+            }
+
+            .form-label {
+                font-size: 14px;
+                margin-bottom: 10px;
+            }
+
+            .form-group {
+                margin-bottom: 20px;
+            }
+
+            /* Image Upload Mobile */
+            .image-upload-area {
+                padding: 24px;
+                border-radius: 12px;
+            }
+
+            .image-upload-icon {
+                font-size: 40px;
+            }
+
+            /* Stages Grid Mobile */
+            .stages-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .stage-card {
+                padding: 16px;
+                border-radius: 12px;
+            }
+
+            .stage-card-header {
+                font-size: 15px;
+                margin-bottom: 12px;
+            }
+
+            /* Bottom Actions Mobile */
+            .bottom-actions {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: white;
+                padding: 16px;
+                box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+                display: flex;
+                gap: 12px;
+                z-index: 50;
+                margin: 0;
+            }
+
+            .bottom-actions .btn {
+                flex: 1;
+                padding: 14px;
+                font-size: 15px;
+                justify-content: center;
+            }
+
+            /* Detail View Mobile */
+            .detail-layout {
+                margin-bottom: 100px; /* Space for bottom actions */
+            }
+
+            /* Floating Action Button */
+            .fab {
+                display: flex;
+            }
+
+            /* Hide PDF button text on mobile */
+            #pdfButton span:last-child {
+                display: none;
+            }
+
+            /* Stage Badge Mobile */
+            .stage-badge-container {
+                min-width: auto;
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+
+            .stage-status {
+                font-size: 12px;
+            }
+
+            .stage-date {
+                font-size: 11px;
+            }
+
+            /* History Mobile */
+            .history-item {
+                padding: 10px 12px;
+                font-size: 12px;
+            }
+
+            /* Summary Mobile */
+            .product-summary-image {
+                border-radius: 12px;
+            }
+
+            .summary-item {
+                margin-bottom: 14px;
+            }
+
+            .summary-label {
+                font-size: 11px;
+            }
+
+            .summary-value {
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .mobile-stages-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .mobile-card-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .mobile-card-image {
+                width: 100%;
+                height: 200px;
+            }
+
+            .fab {
+                width: 56px;
+                height: 56px;
+                bottom: 20px;
+                right: 20px;
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== TOP BAR ========== -->
+    <div class="top-bar">
+        <h1>
+            <span class="brand-first">MeshSoft</span>
+            <span class="brand-second">Order</span>
+        </h1>
+        <div style="display: flex; gap: 12px; align-items: center;">
+            <button class="btn btn-secondary" onclick="generatePDF()" id="pdfButton" style="display: none;">
+                <span>📄</span>
+                <span>PDF İndir</span>
+            </button>
+            <button class="btn btn-primary" onclick="showCreateView()">
+                <span>+</span>
+                <span>Yeni Ürün</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========== DASHBOARD VIEW ========== -->
+    <div id="viewDashboard" class="view active">
+        <div class="container">
+            <div class="dashboard-card">
+                <table class="dashboard-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;"></th>
+                            <th>Model</th>
+                            <th>Kumaş</th>
+                            <th>Kesim</th>
+                            <th>Baskı</th>
+                            <th>Dikim</th>
+                            <th>Ütü</th>
+                            <th>Teslim</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashboardTableBody">
+                        <!-- Products will be rendered here -->
+                    </tbody>
+                </table>
+                <div id="mobileProductCards">
+                    <!-- Mobile product cards will be rendered here -->
+                </div>
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <div class="empty-state-icon">📦</div>
+                    <p>Henüz ürün eklenmedi. "+ Yeni Ürün" butonuna tıklayarak başlayın.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button (Mobile) -->
+    <button class="fab" onclick="showCreateView()" id="fabButton" title="Yeni Ürün">
+        +
+    </button>
+
+    <!-- ========== CREATE VIEW ========== -->
+    <div id="viewCreate" class="view">
+        <div class="container">
+            <div class="page-header">
+                <h2>Yeni Ürün Oluştur</h2>
+            </div>
+
+            <!-- General Information -->
+            <div class="section">
+                <h3 class="section-title">Genel Bilgiler</h3>
+                <div class="form-group">
+                    <label class="form-label">
+                        Model Adı <span class="required">*</span>
+                    </label>
+                    <input type="text" id="createModelAdi" class="form-input mobile-input" placeholder="Örn: Model A-100">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Açıklama</label>
+                    <textarea id="createAciklama" class="form-textarea mobile-input" placeholder="Ürün hakkında detaylı bilgi..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ürün Görseli</label>
+                    <div class="image-upload-area" id="createImageUploadArea" onclick="document.getElementById('createImageInput').click()">
+                        <div id="createImagePlaceholder">
+                            <div class="image-upload-icon">🖼️</div>
+                            <div class="image-upload-text">Görsel yüklemek için tıklayın</div>
+                        </div>
+                        <img id="createImagePreview" class="image-preview" style="display: none;">
+                    </div>
+                    <input type="file" id="createImageInput" accept="image/*" style="display: none;" onchange="handleCreateImageUpload(event)">
+                    <!-- TODO: upload to Firebase Storage later -->
+                </div>
+            </div>
+
+            <!-- Production Stages -->
+            <div class="section">
+                <h3 class="section-title">Üretim Aşamaları</h3>
+                <div class="stages-grid" id="createStagesGrid">
+                    <!-- Stage cards will be rendered here -->
+                </div>
+            </div>
+
+            <div class="bottom-actions">
+                <button class="btn btn-secondary" onclick="showDashboard()">Vazgeç</button>
+                <button class="btn btn-primary" onclick="createProduct()">Ürünü oluştur</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== DETAIL VIEW ========== -->
+    <div id="viewDetail" class="view">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <h2 id="detailProductName">—</h2>
+                    <div class="meta" id="detailProductMeta">—</div>
+                </div>
+                <button class="btn btn-secondary" onclick="toggleGeneralInfoEditor()">
+                    <span id="toggleEditText">Ürün bilgilerini düzenle</span>
+                </button>
+            </div>
+
+            <!-- Collapsible General Info Editor -->
+            <div id="generalInfoEditor" class="general-info-editor">
+                <div class="section">
+                    <h3 class="section-title">Genel Bilgiler</h3>
+                    <div class="form-group">
+                        <label class="form-label">Model Adı <span class="required">*</span></label>
+                        <input type="text" id="detailModelAdi" class="form-input mobile-input" onchange="updateGeneralInfo()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Açıklama</label>
+                        <textarea id="detailAciklama" class="form-textarea mobile-input" onchange="updateGeneralInfo()"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Ürün Görseli</label>
+                        <div class="image-upload-area" id="detailImageUploadArea" onclick="document.getElementById('detailImageInput').click()">
+                            <div id="detailImagePlaceholder">
+                                <div class="image-upload-icon">🖼️</div>
+                                <div class="image-upload-text">Görsel yüklemek için tıklayın</div>
+                            </div>
+                            <img id="detailImagePreview" class="image-preview" style="display: none;">
+                        </div>
+                        <input type="file" id="detailImageInput" accept="image/*" style="display: none;" onchange="handleDetailImageUpload(event)">
+                        <!-- TODO: upload to Firebase Storage later -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detail Layout: Stages (left) + Summary (right) -->
+            <div class="detail-layout">
+                <!-- Left: Production Stages (always editable) -->
+                <div class="detail-left">
+                    <div class="section">
+                        <h3 class="section-title">Üretim Aşamaları</h3>
+                        <div class="stages-grid" id="detailStagesGrid">
+                            <!-- Stage cards with history will be rendered here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Product Summary (read-only) -->
+                <div class="detail-right">
+                    <div class="section">
+                        <h3 class="section-title">Ürün Özeti</h3>
+                        <img id="summaryImage" class="product-summary-image" style="display: none;">
+                        <div class="summary-item">
+                            <div class="summary-label">Model Adı</div>
+                            <div class="summary-value" id="summaryModelAdi">—</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-label">Açıklama</div>
+                            <div class="summary-value" id="summaryAciklama">—</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-label">Oluşturulma Tarihi</div>
+                            <div class="summary-value" id="summaryCreatedAt">—</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bottom-actions">
+                <button class="btn btn-danger" onclick="deleteCurrentProduct()">Sil</button>
+                <button class="btn btn-secondary" onclick="showDashboard()">Geri dön</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flatpickr JS -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/tr.js"></script>
+    
+    <!-- pdfmake for PDF generation with Turkish character support -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyAH1ENgCaCgTo9si-uqBhMPTMNPHDK3zIw",
+            authDomain: "meshsoftorder.firebaseapp.com",
+            projectId: "meshsoftorder",
+            storageBucket: "meshsoftorder.firebasestorage.app",
+            messagingSenderId: "578336614405",
+            appId: "1:578336614405:web:a6afb7022997fbe799946c"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+
+        // Make Firebase available globally
+        window.firebaseApp = {
+            db,
+            storage,
+            collection,
+            getDocs,
+            addDoc,
+            updateDoc,
+            deleteDoc,
+            doc,
+            query,
+            orderBy,
+            onSnapshot,
+            ref,
+            uploadBytes,
+            getDownloadURL
+        };
+
+        // Fire ready event
+        window.dispatchEvent(new Event('firebaseReady'));
+    </script>
+
+    <script>
+        // ========== GLOBAL STATE ==========
+        /**
+         * Data structure with history:
+         * {
+         *   id: string,
+         *   modelAdi: string,
+         *   aciklama: string,
+         *   imageData: string (base64),
+         *   stages: {
+         *     kumas: {
+         *       current: { status: string, date: string, note: string },
+         *       history: [{ status: string, date: string, note: string }, ...]
+         *     },
+         *     kesim: { current: {...}, history: [...] },
+         *     baski: { current: {...}, history: [...] },
+         *     dikim: { current: {...}, history: [...] },
+         *     utu: { current: {...}, history: [...] },
+         *     teslim: { current: {...}, history: [...] }
+         *   },
+         *   createdAt: string (ISO)
+         * }
+         */
+
+        const STAGE_KEYS = ['kumas', 'kesim', 'baski', 'dikim', 'utu', 'teslim'];
+
+        // Stage configuration with Turkish labels and options
+        const STAGE_CONFIG = {
+            kumas: {
+                label: '🧵 Kumaş',
+                options: [
+                    { value: '', label: 'Seçiniz...' },
+                    { value: 'Sipariş verildi', label: 'Sipariş verildi' },
+                    { value: 'Kumaş geldi', label: 'Kumaş geldi' },
+                    { value: 'Kumaş hazırda var', label: 'Kumaş hazırda var' }
+                ]
+            },
+            kesim: {
+                label: '✂️ Kesim',
+                options: [
+                    { value: '', label: 'Seçiniz...' },
+                    { value: 'Kesime gitti', label: 'Kesime gitti' },
+                    { value: 'Kesimde', label: 'Kesimde' },
+                    { value: 'Kesimden geldi', label: 'Kesimden geldi' }
+                ]
+            },
+            baski: {
+                label: '🖨 Baskı',
+                options: [
+                    { value: '', label: 'Seçiniz...' },
+                    { value: 'Baskıya gitti', label: 'Baskıya gitti' },
+                    { value: 'Baskıdan geldi', label: 'Baskıdan geldi' }
+                ]
+            },
+            dikim: {
+                label: '🪡 Dikim',
+                options: [
+                    { value: '', label: 'Seçiniz...' },
+                    { value: 'Dikime gitti', label: 'Dikime gitti' },
+                    { value: 'Dikimde', label: 'Dikimde' },
+                    { value: 'Dikimden geldi', label: 'Dikimden geldi' }
+                ]
+            },
+            utu: {
+                label: '🧺 Ütü',
+                options: [
+                    { value: '', label: 'Seçiniz...' },
+                    { value: 'Ütüye gitti', label: 'Ütüye gitti' },
+                    { value: 'Ütüde', label: 'Ütüde' },
+                    { value: 'Ütüden geldi', label: 'Ütüden geldi' }
+                ]
+            },
+            teslim: {
+                label: '📦 Teslim',
+                options: [
+                    { value: '', label: 'Seçiniz...' },
+                    { value: 'Paketleniyor', label: 'Paketleniyor' },
+                    { value: 'Kargoya verildi', label: 'Kargoya verildi' },
+                    { value: 'Teslim edildi', label: 'Teslim edildi' }
+                ]
+            }
+        };
+
+        let products = [];
+        let currentProductId = null;
+        let flatpickrInstances = [];
+        let isGeneralInfoEditorOpen = false;
+
+        // ========== UTILITY FUNCTIONS ==========
+
+        /**
+         * Generate unique ID
+         */
+        function generateId() {
+            return 'prod_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        /**
+         * Escape HTML to prevent XSS
+         */
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        /**
+         * Format date as DD.MM.YYYY
+         * Supports both YYYY-MM-DD and DD.MM.YYYY formats
+         */
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            
+            // If already in DD.MM.YYYY format, return as is
+            if (dateString.includes('.')) {
+                return dateString;
+            }
+            
+            // If in YYYY-MM-DD format, convert to DD.MM.YYYY
+            if (dateString.includes('-')) {
+                const [year, month, day] = dateString.split('-');
+                if (year && month && day) {
+                    return `${day}.${month}.${year}`;
+                }
+            }
+            
+            // Fallback: return original if format is unknown
+            return dateString;
+        }
+
+        /**
+         * Format ISO date for display
+         */
+        function formatISODate(isoString) {
+            const date = new Date(isoString);
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            return `${day}.${month}.${year}`;
+        }
+
+        // ========== FIREBASE FUNCTIONS ==========
+
+        /**
+         * Wait for Firebase to be ready
+         */
+        function waitForFirebase() {
+            return new Promise((resolve) => {
+                if (window.firebaseApp) {
+                    resolve();
+                } else {
+                    window.addEventListener('firebaseReady', resolve, { once: true });
+                }
+            });
+        }
+
+        /**
+         * Load products from Firestore
+         */
+        async function loadProductsFromFirestore() {
+            try {
+                await waitForFirebase();
+                const { db, collection, getDocs, query, orderBy } = window.firebaseApp;
+                
+                const productsRef = collection(db, 'products');
+                const q = query(productsRef, orderBy('createdAt', 'desc'));
+                const querySnapshot = await getDocs(q);
+                
+                products = [];
+                querySnapshot.forEach((docSnap) => {
+                    products.push({
+                        id: docSnap.id,
+                        ...docSnap.data()
+                    });
+                });
+            } catch (error) {
+                console.error('Error loading products from Firestore:', error);
+                alert('Ürünler yüklenirken bir hata oluştu. Lütfen sayfayı yenileyin.');
+                products = [];
+            }
+        }
+
+        /**
+         * Setup real-time listener for products
+         */
+        function setupProductsListener() {
+            waitForFirebase().then(() => {
+                const { db, collection, query, orderBy, onSnapshot } = window.firebaseApp;
+                
+                const productsRef = collection(db, 'products');
+                const q = query(productsRef, orderBy('createdAt', 'desc'));
+                
+                onSnapshot(q, (snapshot) => {
+                    products = [];
+                    snapshot.forEach((docSnap) => {
+                        products.push({
+                            id: docSnap.id,
+                            ...docSnap.data()
+                        });
+                    });
+                    
+                    // Update UI if on dashboard
+                    if (document.getElementById('viewDashboard').classList.contains('active')) {
+                        renderDashboard();
+                    }
+                }, (error) => {
+                    console.error('Firestore listener error:', error);
+                });
+            });
+        }
+
+        /**
+         * Upload image to Firebase Storage and return download URL
+         */
+        async function uploadImageToStorage(imageData, productId) {
+            try {
+                await waitForFirebase();
+                const { storage, ref, uploadBytes, getDownloadURL } = window.firebaseApp;
+                
+                // Convert base64 data URL to blob
+                const base64Response = await fetch(imageData);
+                const blob = await base64Response.blob();
+                
+                // Create storage reference
+                const imageRef = ref(storage, `products/${productId}/${Date.now()}.jpg`);
+                
+                // Upload
+                await uploadBytes(imageRef, blob);
+                
+                // Get download URL
+                const downloadURL = await getDownloadURL(imageRef);
+                return downloadURL;
+            } catch (error) {
+                console.error('Error uploading image:', error);
+                throw error;
+            }
+        }
+
+        /**
+         * Save product to Firestore
+         */
+        async function saveProductToFirestore(productData) {
+            try {
+                await waitForFirebase();
+                const { db, collection, addDoc } = window.firebaseApp;
+                
+                // Upload image if exists
+                let imageUrl = '';
+                if (productData.imageData && productData.imageData.startsWith('data:')) {
+                    try {
+                        // Generate temporary ID for image upload path
+                        const tempId = productData.id || generateId();
+                        imageUrl = await uploadImageToStorage(productData.imageData, tempId);
+                    } catch (error) {
+                        console.warn('Image upload failed, continuing without image:', error);
+                    }
+                } else if (productData.imageData) {
+                    // Already a URL
+                    imageUrl = productData.imageData;
+                }
+                
+                // Prepare data for Firestore (remove id, Firestore will generate it)
+                const firestoreData = {
+                    modelAdi: productData.modelAdi,
+                    aciklama: productData.aciklama || '',
+                    imageUrl: imageUrl,
+                    stages: productData.stages,
+                    createdAt: productData.createdAt || new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                const docRef = await addDoc(collection(db, 'products'), firestoreData);
+                return docRef.id;
+            } catch (error) {
+                console.error('Error saving product to Firestore:', error);
+                throw error;
+            }
+        }
+
+        /**
+         * Update product in Firestore
+         */
+        async function updateProductInFirestore(productId, updates) {
+            try {
+                await waitForFirebase();
+                const { db, doc, updateDoc } = window.firebaseApp;
+                
+                const productRef = doc(db, 'products', productId);
+                
+                // Upload new image if exists
+                if (updates.imageData && updates.imageData.startsWith('data:')) {
+                    try {
+                        updates.imageUrl = await uploadImageToStorage(updates.imageData, productId);
+                    } catch (error) {
+                        console.warn('Image upload failed:', error);
+                    }
+                    delete updates.imageData; // Remove base64, use URL instead
+                }
+                
+                updates.updatedAt = new Date().toISOString();
+                
+                await updateDoc(productRef, updates);
+            } catch (error) {
+                console.error('Error updating product in Firestore:', error);
+                throw error;
+            }
+        }
+
+        /**
+         * Delete product from Firestore
+         */
+        async function deleteProductFromFirestore(productId) {
+            try {
+                await waitForFirebase();
+                const { db, doc, deleteDoc } = window.firebaseApp;
+                
+                const productRef = doc(db, 'products', productId);
+                await deleteDoc(productRef);
+            } catch (error) {
+                console.error('Error deleting product from Firestore:', error);
+                throw error;
+            }
+        }
+
+        // ========== VIEW MANAGEMENT ==========
+
+        /**
+         * Show specific view and hide others
+         */
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(view => {
+                view.classList.remove('active');
+            });
+            document.getElementById(viewId).classList.add('active');
+
+            // Destroy all flatpickr instances when switching views
+            flatpickrInstances.forEach(fp => fp.destroy());
+            flatpickrInstances = [];
+
+            // Show/hide FAB based on view
+            const fabButton = document.getElementById('fabButton');
+            if (fabButton) {
+                if (viewId === 'viewDashboard') {
+                    fabButton.style.display = window.innerWidth <= 768 ? 'flex' : 'none';
+                } else {
+                    fabButton.style.display = 'none';
+                }
+            }
+        }
+
+        /**
+         * Show dashboard
+         */
+        async function showDashboard() {
+            await loadProductsFromFirestore();
+            renderDashboard();
+            showView('viewDashboard');
+        }
+
+        /**
+         * Show create view
+         */
+        function showCreateView() {
+            // Reset form
+            document.getElementById('createModelAdi').value = '';
+            document.getElementById('createAciklama').value = '';
+            document.getElementById('createImageInput').value = '';
+            document.getElementById('createImagePreview').style.display = 'none';
+            document.getElementById('createImagePlaceholder').style.display = 'block';
+            document.getElementById('createImageUploadArea').classList.remove('has-image');
+
+            renderCreateStages();
+            showView('viewCreate');
+
+            // Initialize flatpickr after a short delay to ensure DOM is ready
+            setTimeout(() => {
+                initFlatpickr();
+            }, 100);
+        }
+
+        /**
+         * Show detail view for specific product
+         */
+        function showDetailView(productId) {
+            currentProductId = productId;
+            const product = products.find(p => p.id === productId);
+
+            if (!product) {
+                alert('Ürün bulunamadı.');
+                showDashboard();
+                return;
+            }
+
+            // Close general info editor
+            isGeneralInfoEditorOpen = false;
+            document.getElementById('generalInfoEditor').classList.remove('open');
+            document.getElementById('toggleEditText').textContent = 'Ürün bilgilerini düzenle';
+
+            // Populate header
+            document.getElementById('detailProductName').textContent = product.modelAdi;
+            document.getElementById('detailProductMeta').textContent = `Oluşturulma: ${formatISODate(product.createdAt)}`;
+
+            // Populate general info form
+            document.getElementById('detailModelAdi').value = product.modelAdi;
+            document.getElementById('detailAciklama').value = product.aciklama || '';
+
+            if (product.imageUrl || product.imageData) {
+                const imageSrc = product.imageUrl || product.imageData;
+                document.getElementById('detailImagePreview').src = imageSrc;
+                document.getElementById('detailImagePreview').style.display = 'block';
+                document.getElementById('detailImagePlaceholder').style.display = 'none';
+                document.getElementById('detailImageUploadArea').classList.add('has-image');
+            } else {
+                document.getElementById('detailImagePreview').style.display = 'none';
+                document.getElementById('detailImagePlaceholder').style.display = 'block';
+                document.getElementById('detailImageUploadArea').classList.remove('has-image');
+            }
+
+            // Populate summary (right column)
+            document.getElementById('summaryModelAdi').textContent = product.modelAdi;
+            document.getElementById('summaryAciklama').textContent = product.aciklama || '—';
+            document.getElementById('summaryCreatedAt').textContent = formatISODate(product.createdAt);
+
+            if (product.imageUrl || product.imageData) {
+                const imageSrc = product.imageUrl || product.imageData;
+                document.getElementById('summaryImage').src = imageSrc;
+                document.getElementById('summaryImage').style.display = 'block';
+            } else {
+                document.getElementById('summaryImage').style.display = 'none';
+            }
+
+            renderDetailStages(product);
+            showView('viewDetail');
+
+            // Initialize flatpickr with auto-save callback
+            setTimeout(() => {
+                initFlatpickr(handleDetailStageChange);
+            }, 100);
+        }
+
+        // ========== DASHBOARD RENDERING ==========
+
+        /**
+         * Render dashboard table and mobile cards
+         */
+        function renderDashboard() {
+            const tbody = document.getElementById('dashboardTableBody');
+            const mobileCardsContainer = document.getElementById('mobileProductCards');
+            const emptyState = document.getElementById('emptyState');
+            const pdfButton = document.getElementById('pdfButton');
+            const fabButton = document.getElementById('fabButton');
+
+            if (products.length === 0) {
+                tbody.innerHTML = '';
+                if (mobileCardsContainer) mobileCardsContainer.innerHTML = '';
+                emptyState.style.display = 'block';
+                pdfButton.style.display = 'none';
+                if (fabButton) fabButton.style.display = 'none';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            pdfButton.style.display = 'inline-flex';
+            if (fabButton) fabButton.style.display = 'flex';
+
+            // Desktop table view
+            tbody.innerHTML = products.map(product => {
+                const imageSrc = product.imageUrl || product.imageData;
+                const imageHtml = imageSrc 
+                    ? `<img src="${imageSrc}" alt="${escapeHtml(product.modelAdi)}">`
+                    : `<div class="product-image-placeholder">📦</div>`;
+                
+                return `
+                    <tr onclick="showDetailView('${product.id}')">
+                        <td class="product-image-cell">
+                            <div class="product-image-box">
+                                ${imageHtml}
+                            </div>
+                        </td>
+                        <td><strong>${escapeHtml(product.modelAdi)}</strong></td>
+                        ${renderStageCellPerfect(product.stages.kumas)}
+                        ${renderStageCellPerfect(product.stages.kesim)}
+                        ${renderStageCellPerfect(product.stages.baski)}
+                        ${renderStageCellPerfect(product.stages.dikim)}
+                        ${renderStageCellPerfect(product.stages.utu)}
+                        ${renderStageCellPerfect(product.stages.teslim)}
+                    </tr>
+                `;
+            }).join('');
+
+            // Mobile card view
+            if (mobileCardsContainer) {
+                mobileCardsContainer.innerHTML = products.map(product => {
+                    const imageSrc = product.imageUrl || product.imageData;
+                    const imageHtml = imageSrc 
+                        ? `<img src="${imageSrc}" alt="${escapeHtml(product.modelAdi)}">`
+                        : `<div class="product-image-placeholder">📦</div>`;
+                    
+                    const stageLabels = {
+                        kumas: 'Kumaş',
+                        kesim: 'Kesim',
+                        baski: 'Baskı',
+                        dikim: 'Dikim',
+                        utu: 'Ütü',
+                        teslim: 'Teslim'
+                    };
+
+                    const stagesHtml = STAGE_KEYS.map(key => {
+                        const stage = product.stages[key];
+                        const current = stage?.current || { status: '', date: '' };
+                        const hasStatus = current.status || current.date;
+                        
+                        return `
+                            <div class="mobile-stage-badge ${!hasStatus ? 'empty' : ''}">
+                                <div class="mobile-stage-name">${stageLabels[key]}</div>
+                                <div class="mobile-stage-status">
+                                    ${hasStatus ? (current.status || '—') + (current.date ? ` • ${formatDate(current.date)}` : '') : '—'}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    return `
+                        <div class="mobile-product-card" onclick="showDetailView('${product.id}')">
+                            <div class="mobile-card-header">
+                                <div class="mobile-card-image">
+                                    ${imageHtml}
+                                </div>
+                                <div class="mobile-card-info">
+                                    <div class="mobile-card-title">${escapeHtml(product.modelAdi)}</div>
+                                    <div class="mobile-card-meta">${formatISODate(product.createdAt)}</div>
+                                </div>
+                            </div>
+                            <div class="mobile-stages-grid">
+                                ${stagesHtml}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        /**
+         * Render a single stage cell in dashboard (shows only current status)
+         */
+        function renderStageCellPerfect(stage) {
+            // Show only current status in dashboard
+            const current = stage.current || { status: '', date: '', note: '' };
+
+            if (!current.status && !current.date) {
+                return `
+                    <td class="stage-cell">
+                        <div class="stage-badge-container empty">
+                            <span style="color: var(--color-text-muted);">—</span>
+                        </div>
+                    </td>
+                `;
+            }
+
+            return `
+                <td class="stage-cell">
+                    <div class="stage-badge-container">
+                        ${current.status ? `<span class="stage-status">${escapeHtml(current.status)}</span>` : ''}
+                        ${current.date ? `<span class="stage-date">${formatDate(current.date)}</span>` : ''}
+                    </div>
+                </td>
+            `;
+        }
+
+        // ========== CREATE VIEW RENDERING ==========
+
+        /**
+         * Render stage cards for create view
+         */
+        function renderCreateStages() {
+            const grid = document.getElementById('createStagesGrid');
+            grid.innerHTML = STAGE_KEYS.map(key => {
+                const config = STAGE_CONFIG[key];
+                return `
+                    <div class="stage-card">
+                        <div class="stage-card-header">${config.label}</div>
+                        <div class="form-group">
+                            <label class="form-label">Aşama durumu</label>
+                            <select class="form-select" id="create_${key}_status">
+                                ${config.options.map(opt =>
+                                    `<option value="${opt.value}">${opt.label}</option>`
+                                ).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tarih</label>
+                            <input type="text" class="form-input stage-date" id="create_${key}_date" placeholder="GG.AA.YYYY">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Not (isteğe bağlı)</label>
+                            <input type="text" class="form-input" id="create_${key}_note" placeholder="Ek bilgi...">
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Handle image upload for create view
+         */
+        function handleCreateImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                alert('Lütfen geçerli bir görsel dosyası seçin.');
+                return;
+            }
+
+            // Validate file size (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Görsel boyutu 5MB\'dan küçük olmalıdır.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imageData = e.target.result;
+                document.getElementById('createImagePreview').src = imageData;
+                document.getElementById('createImagePreview').style.display = 'block';
+                document.getElementById('createImagePlaceholder').style.display = 'none';
+                document.getElementById('createImageUploadArea').classList.add('has-image');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /**
+         * Create new product with history structure
+         */
+        async function createProduct() {
+            const modelAdi = document.getElementById('createModelAdi').value.trim();
+
+            if (!modelAdi) {
+                alert('Model adı zorunludur.');
+                return;
+            }
+
+            const aciklama = document.getElementById('createAciklama').value.trim();
+            const imagePreview = document.getElementById('createImagePreview');
+            const imageData = imagePreview.style.display === 'block' ? imagePreview.src : '';
+
+            // Collect stage data (initial current, empty history)
+            const stages = {};
+            STAGE_KEYS.forEach(key => {
+                const status = document.getElementById(`create_${key}_status`).value;
+                const date = document.getElementById(`create_${key}_date`).value;
+                const note = document.getElementById(`create_${key}_note`).value.trim();
+
+                stages[key] = {
+                    current: {
+                        status: status,
+                        date: date,
+                        note: note
+                    },
+                    history: []
+                };
+            });
+
+            const newProduct = {
+                id: generateId(),
+                modelAdi: modelAdi,
+                aciklama: aciklama,
+                imageData: imageData,
+                stages: stages,
+                createdAt: new Date().toISOString()
+            };
+
+            try {
+                await saveProductToFirestore(newProduct);
+                showDashboard();
+            } catch (error) {
+                alert('Ürün oluşturulurken bir hata oluştu. Lütfen tekrar deneyin.');
+                console.error('Create product error:', error);
+            }
+        }
+
+        // ========== DETAIL VIEW RENDERING ==========
+
+        /**
+         * Render stage cards for detail view with history
+         */
+        function renderDetailStages(product) {
+            const grid = document.getElementById('detailStagesGrid');
+            grid.innerHTML = STAGE_KEYS.map(key => {
+                const config = STAGE_CONFIG[key];
+                const stage = product.stages[key];
+
+                // Ensure stage has current and history
+                if (!stage.current) {
+                    stage.current = { status: '', date: '', note: '' };
+                }
+                if (!stage.history) {
+                    stage.history = [];
+                }
+
+                const current = stage.current;
+                const history = stage.history;
+
+                return `
+                    <div class="stage-card">
+                        <div class="stage-card-header">${config.label}</div>
+                        <div class="form-group">
+                            <label class="form-label">Aşama durumu</label>
+                            <select class="form-select" id="detail_${key}_status" onchange="handleDetailStageChange()">
+                                ${config.options.map(opt =>
+                                    `<option value="${opt.value}" ${opt.value === current.status ? 'selected' : ''}>${opt.label}</option>`
+                                ).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tarih</label>
+                            <input type="text" class="form-input stage-date" id="detail_${key}_date" value="${current.date || ''}" placeholder="GG.AA.YYYY">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Not (isteğe bağlı)</label>
+                            <input type="text" class="form-input" id="detail_${key}_note" value="${escapeHtml(current.note || '')}" placeholder="Ek bilgi..." onchange="handleDetailStageChange()">
+                        </div>
+
+                        <!-- History Section -->
+                        <div class="history-section">
+                            <div class="history-title">Önceki kayıtlar</div>
+                            ${history.length === 0 ?
+                                '<div class="history-empty">Henüz geçmiş kayıt yok</div>' :
+                                `<ul class="history-list">
+                                    ${history.map(item => `
+                                        <li class="history-item">
+                                            <span class="history-item-date">${formatDate(item.date)}</span>
+                                            <span class="history-item-status">– ${escapeHtml(item.status)}</span>
+                                            ${item.note ? `<span class="history-item-note">${escapeHtml(item.note)}</span>` : ''}
+                                        </li>
+                                    `).join('')}
+                                </ul>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Handle stage change in detail view (auto-save with history)
+         * When user changes a stage: push old current into history, set new values as current
+         */
+        async function handleDetailStageChange() {
+            const product = products.find(p => p.id === currentProductId);
+            if (!product) return;
+
+            STAGE_KEYS.forEach(key => {
+                const newStatus = document.getElementById(`detail_${key}_status`).value;
+                const newDate = document.getElementById(`detail_${key}_date`).value;
+                const newNote = document.getElementById(`detail_${key}_note`).value.trim();
+
+                const stage = product.stages[key];
+
+                // Ensure stage has current and history
+                if (!stage.current) {
+                    stage.current = { status: '', date: '', note: '' };
+                }
+                if (!stage.history) {
+                    stage.history = [];
+                }
+
+                const oldCurrent = stage.current;
+
+                // Check if there's a meaningful change
+                const hasChange =
+                    newStatus !== oldCurrent.status ||
+                    newDate !== oldCurrent.date ||
+                    newNote !== oldCurrent.note;
+
+                if (hasChange) {
+                    // Push old current to history (only if it had meaningful data)
+                    if (oldCurrent.status || oldCurrent.date) {
+                        stage.history.unshift(oldCurrent); // Add to beginning of history
+                    }
+
+                    // Update current
+                    stage.current = {
+                        status: newStatus,
+                        date: newDate,
+                        note: newNote
+                    };
+                }
+            });
+
+            try {
+                await updateProductInFirestore(currentProductId, {
+                    stages: product.stages
+                });
+            } catch (error) {
+                console.error('Error updating stages:', error);
+                alert('Aşama güncellenirken bir hata oluştu.');
+                return;
+            }
+
+            // Re-render detail stages to show updated history
+            renderDetailStages(product);
+
+            // Re-initialize flatpickr after re-render
+            setTimeout(() => {
+                initFlatpickr(handleDetailStageChange);
+            }, 50);
+        }
+
+        /**
+         * Handle image upload for detail view
+         */
+        function handleDetailImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                alert('Lütfen geçerli bir görsel dosyası seçin.');
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Görsel boyutu 5MB\'dan küçük olmalıdır.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imageData = e.target.result;
+                document.getElementById('detailImagePreview').src = imageData;
+                document.getElementById('detailImagePreview').style.display = 'block';
+                document.getElementById('detailImagePlaceholder').style.display = 'none';
+                document.getElementById('detailImageUploadArea').classList.add('has-image');
+
+                // Auto-save
+                updateGeneralInfo();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /**
+         * Toggle general info editor
+         */
+        function toggleGeneralInfoEditor() {
+            isGeneralInfoEditorOpen = !isGeneralInfoEditorOpen;
+            const editor = document.getElementById('generalInfoEditor');
+            const toggleText = document.getElementById('toggleEditText');
+
+            if (isGeneralInfoEditorOpen) {
+                editor.classList.add('open');
+                toggleText.textContent = 'Düzenlemeyi kapat';
+            } else {
+                editor.classList.remove('open');
+                toggleText.textContent = 'Ürün bilgilerini düzenle';
+            }
+        }
+
+        /**
+         * Update general info (auto-save)
+         */
+        async function updateGeneralInfo() {
+            const product = products.find(p => p.id === currentProductId);
+            if (!product) return;
+
+            const modelAdi = document.getElementById('detailModelAdi').value.trim();
+            const aciklama = document.getElementById('detailAciklama').value.trim();
+            const imagePreview = document.getElementById('detailImagePreview');
+            const imageData = imagePreview.style.display === 'block' ? imagePreview.src : null;
+
+            const updates = {
+                modelAdi: modelAdi,
+                aciklama: aciklama
+            };
+
+            if (imageData && imageData.startsWith('data:')) {
+                updates.imageData = imageData;
+            }
+
+            try {
+                await updateProductInFirestore(currentProductId, updates);
+                
+                // Update local product data
+                product.modelAdi = modelAdi;
+                product.aciklama = aciklama;
+                if (updates.imageUrl) {
+                    product.imageUrl = updates.imageUrl;
+                }
+
+                // Update header and summary
+                document.getElementById('detailProductName').textContent = product.modelAdi;
+                document.getElementById('summaryModelAdi').textContent = product.modelAdi;
+                document.getElementById('summaryAciklama').textContent = product.aciklama || '—';
+
+                const imageSrc = product.imageUrl || product.imageData;
+                if (imageSrc) {
+                    document.getElementById('summaryImage').src = imageSrc;
+                    document.getElementById('summaryImage').style.display = 'block';
+                } else {
+                    document.getElementById('summaryImage').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error updating general info:', error);
+                alert('Bilgiler güncellenirken bir hata oluştu.');
+            }
+        }
+
+        /**
+         * Delete current product
+         */
+        async function deleteCurrentProduct() {
+            if (!confirm('Bu ürünü silmek istediğinizden emin misiniz?')) {
+                return;
+            }
+
+            try {
+                await deleteProductFromFirestore(currentProductId);
+                showDashboard();
+            } catch (error) {
+                console.error('Error deleting product:', error);
+                alert('Ürün silinirken bir hata oluştu.');
+            }
+        }
+
+        // ========== PDF GENERATION ==========
+
+        /**
+         * Generate PDF report of all products using pdfmake with professional table design
+         */
+        function generatePDF() {
+            if (products.length === 0) {
+                alert('PDF oluşturmak için en az bir ürün olmalıdır.');
+                return;
+            }
+
+            if (typeof pdfMake === 'undefined') {
+                alert('PDF kütüphanesi yüklenemedi. Lütfen sayfayı yenileyin.');
+                return;
+            }
+
+            const reportDate = new Date().toLocaleDateString('tr-TR', {
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            const stageLabels = {
+                kumas: 'Kumaş',
+                kesim: 'Kesim',
+                baski: 'Baskı',
+                dikim: 'Dikim',
+                utu: 'Ütü',
+                teslim: 'Teslim'
+            };
+
+            // Helper function to get status badge color
+            function getStatusColor(status) {
+                if (!status) return '#F3F4F6'; // Gray for empty
+                return '#FFF8D8'; // Yellow for active (matching the app)
+            }
+
+            function getStatusTextColor(status) {
+                if (!status) return '#9CA3AF'; // Light gray for empty
+                return '#1F2937'; // Dark for active
+            }
+
+            // Build product tables
+            const productTables = products.map((product, index) => {
+                // Product header row - 4 columns with colSpan
+                const headerRow = [
+                    {
+                        text: `Ürün ${index + 1}`,
+                        style: 'tableHeader',
+                        colSpan: 4,
+                        fillColor: '#3B82F6',
+                        color: '#FFFFFF',
+                        bold: true,
+                        fontSize: 12
+                    },
+                    {}, {}, {}
+                ];
+
+                // Product info row - 4 columns
+                const infoRow = [
+                    {
+                        text: 'Model Adı',
+                        style: 'infoLabel',
+                        fillColor: '#F9FAFB'
+                    },
+                    {
+                        text: product.modelAdi,
+                        style: 'infoValue',
+                        bold: true,
+                        colSpan: 3
+                    },
+                    {}, {}
+                ];
+
+                // Image row (if available) - 4 columns
+                const imageRow = (product.imageUrl || product.imageData) ? [
+                    {
+                        text: 'Ürün Görseli',
+                        style: 'infoLabel',
+                        fillColor: '#F9FAFB'
+                    },
+                    {
+                        image: product.imageUrl || product.imageData,
+                        width: 50,
+                        height: 50,
+                        fit: [50, 50],
+                        alignment: 'left',
+                        colSpan: 3
+                    },
+                    {}, {}
+                ] : null;
+
+                // Description row (if available) - 4 columns
+                const descRow = product.aciklama ? [
+                    {
+                        text: 'Açıklama',
+                        style: 'infoLabel',
+                        fillColor: '#F9FAFB'
+                    },
+                    {
+                        text: product.aciklama,
+                        style: 'infoValue',
+                        fontSize: 9,
+                        color: '#6B7280',
+                        colSpan: 3
+                    },
+                    {}, {}
+                ] : null;
+
+                // Stages table header
+                const stagesHeaderRow = [
+                    {
+                        text: 'Aşama',
+                        style: 'stageHeader',
+                        fillColor: '#1F2937',
+                        color: '#FFFFFF',
+                        bold: true
+                    },
+                    {
+                        text: 'Durum',
+                        style: 'stageHeader',
+                        fillColor: '#1F2937',
+                        color: '#FFFFFF',
+                        bold: true
+                    },
+                    {
+                        text: 'Tarih',
+                        style: 'stageHeader',
+                        fillColor: '#1F2937',
+                        color: '#FFFFFF',
+                        bold: true
+                    },
+                    {
+                        text: 'Not',
+                        style: 'stageHeader',
+                        fillColor: '#1F2937',
+                        color: '#FFFFFF',
+                        bold: true
+                    }
+                ];
+
+                // Stages rows
+                const stagesRows = STAGE_KEYS.map(key => {
+                    const stage = product.stages[key];
+                    const current = stage?.current || { status: '', date: '', note: '' };
+                    const hasStatus = current.status || current.date;
+                    
+                    return [
+                        {
+                            text: stageLabels[key],
+                            style: 'stageLabel',
+                            fillColor: '#F9FAFB',
+                            bold: true
+                        },
+                        {
+                            text: current.status || '—',
+                            style: 'stageValue',
+                            fillColor: getStatusColor(current.status),
+                            color: getStatusTextColor(current.status),
+                            bold: hasStatus
+                        },
+                        {
+                            text: current.date ? formatDate(current.date) : '—',
+                            style: 'stageValue',
+                            fillColor: getStatusColor(current.status),
+                            color: getStatusTextColor(current.status),
+                            fontSize: 9
+                        },
+                        {
+                            text: current.note || '—',
+                            style: 'stageValue',
+                            fillColor: getStatusColor(current.status),
+                            color: getStatusTextColor(current.status),
+                            fontSize: 8,
+                            italics: !current.note
+                        }
+                    ];
+                });
+
+                // Build product table
+                const productTableRows = [
+                    headerRow,
+                    infoRow
+                ];
+
+                if (imageRow) productTableRows.push(imageRow);
+                if (descRow) productTableRows.push(descRow);
+
+                // Add stages section
+                productTableRows.push([
+                    {
+                        text: 'Üretim Aşamaları',
+                        style: 'sectionHeader',
+                        colSpan: 4,
+                        fillColor: '#3B82F6',
+                        color: '#FFFFFF',
+                        bold: true,
+                        fontSize: 11,
+                        margin: [0, 8, 0, 0]
+                    },
+                    {}, {}, {}
+                ]);
+
+                productTableRows.push(stagesHeaderRow);
+                productTableRows.push(...stagesRows);
+
+                return {
+                    table: {
+                        headerRows: 0,
+                        widths: ['*', '*', '*', '*'],
+                        body: productTableRows
+                    },
+                    layout: {
+                        hLineWidth: function(i, node) {
+                            const totalRows = node.table.body.length;
+                            const stagesStartRow = totalRows - stagesRows.length;
+                            if (i === 0 || i === 1) return 0;
+                            if (i === stagesStartRow) return 1.5;
+                            return 0.5;
+                        },
+                        vLineWidth: function() {
+                            return 0.5;
+                        },
+                        hLineColor: function(i, node) {
+                            const totalRows = node.table.body.length;
+                            const stagesStartRow = totalRows - stagesRows.length;
+                            if (i === stagesStartRow) return '#3B82F6';
+                            return '#E5E7EB';
+                        },
+                        vLineColor: function() {
+                            return '#E5E7EB';
+                        },
+                        paddingLeft: function() { return 8; },
+                        paddingRight: function() { return 8; },
+                        paddingTop: function() { return 6; },
+                        paddingBottom: function() { return 6; }
+                    },
+                    margin: [0, 0, 0, 25]
+                };
+            });
+
+            // PDF document definition
+            const docDefinition = {
+                pageSize: 'A4',
+                pageMargins: [30, 50, 30, 50],
+                defaultStyle: {
+                    font: 'Roboto',
+                    fontSize: 10,
+                    color: '#1F2937'
+                },
+                styles: {
+                    header: {
+                        fontSize: 26,
+                        bold: true,
+                        color: '#1F2937',
+                        margin: [0, 0, 0, 4]
+                    },
+                    subheader: {
+                        fontSize: 10,
+                        color: '#6B7280',
+                        margin: [0, 0, 0, 25]
+                    },
+                    tableHeader: {
+                        fontSize: 12,
+                        bold: true
+                    },
+                    infoLabel: {
+                        fontSize: 9,
+                        color: '#6B7280',
+                        bold: true
+                    },
+                    infoValue: {
+                        fontSize: 10
+                    },
+                    sectionHeader: {
+                        fontSize: 11,
+                        bold: true
+                    },
+                    stageHeader: {
+                        fontSize: 9,
+                        bold: true
+                    },
+                    stageLabel: {
+                        fontSize: 9,
+                        color: '#1F2937'
+                    },
+                    stageValue: {
+                        fontSize: 9
+                    },
+                    footer: {
+                        fontSize: 9,
+                        color: '#9CA3AF',
+                        alignment: 'center',
+                        margin: [0, 20, 0, 0]
+                    }
+                },
+                content: [
+                    // Header with logo area
+                    {
+                        columns: [
+                            {
+                                text: 'ÜRÜN DURUM RAPORU',
+                                style: 'header',
+                                width: 'auto'
+                            },
+                            {
+                                text: '',
+                                width: '*'
+                            },
+                            {
+                                text: `\n${reportDate}`,
+                                style: 'subheader',
+                                alignment: 'right',
+                                width: 'auto'
+                            }
+                        ],
+                        margin: [0, 0, 0, 20]
+                    },
+                    {
+                        canvas: [
+                            {
+                                type: 'rect',
+                                x: 0,
+                                y: 0,
+                                w: 515,
+                                h: 3,
+                                r: 0,
+                                color: '#3B82F6',
+                                fillOpacity: 1
+                            }
+                        ],
+                        margin: [0, 0, 0, 25]
+                    },
+                    // Product tables
+                    ...productTables
+                ],
+                footer: function(currentPage, pageCount) {
+                    return {
+                        columns: [
+                            {
+                                text: 'MeshSoft Order',
+                                fontSize: 8,
+                                color: '#9CA3AF',
+                                width: 'auto'
+                            },
+                            {
+                                text: '',
+                                width: '*'
+                            },
+                            {
+                                text: `Sayfa ${currentPage} / ${pageCount}`,
+                                fontSize: 9,
+                                color: '#9CA3AF',
+                                alignment: 'right',
+                                width: 'auto'
+                            }
+                        ],
+                        margin: [30, 20, 30, 0]
+                    };
+                }
+            };
+
+            // Generate and download PDF
+            try {
+                const fileName = `urun-durum-raporu-${new Date().toISOString().split('T')[0]}.pdf`;
+                pdfMake.createPdf(docDefinition).download(fileName);
+            } catch (error) {
+                console.error('PDF oluşturma hatası:', error);
+                alert('PDF oluşturulurken bir hata oluştu. Lütfen tekrar deneyin.');
+            }
+        }
+
+        // ========== FLATPICKR INITIALIZATION ==========
+
+        /**
+         * Initialize Flatpickr on all date inputs
+         */
+        function initFlatpickr(onChange) {
+            const dateInputs = document.querySelectorAll('.stage-date');
+            dateInputs.forEach(input => {
+                const fp = flatpickr(input, {
+                    dateFormat: 'd.m.Y',
+                    locale: 'tr',
+                    allowInput: false,
+                    disableMobile: true,
+                    onChange: onChange ? function(selectedDates, dateStr, instance) {
+                        onChange();
+                    } : null
+                });
+                flatpickrInstances.push(fp);
+            });
+        }
+
+        // ========== INITIALIZATION ==========
+
+        /**
+         * Initialize app on page load
+         */
+        async function initApp() {
+            // Clear localStorage (migration from localStorage to Firestore)
+            try {
+                localStorage.removeItem('meshsoftOrder.products');
+            } catch (e) {
+                // Ignore errors
+            }
+            
+            await loadProductsFromFirestore();
+            renderDashboard();
+            setupProductsListener(); // Setup real-time updates
+        }
+
+        // Run on page load
+        document.addEventListener('DOMContentLoaded', initApp);
+
+        // Handle window resize for FAB visibility
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                const fabButton = document.getElementById('fabButton');
+                const activeView = document.querySelector('.view.active');
+                if (fabButton && activeView && activeView.id === 'viewDashboard') {
+                    fabButton.style.display = window.innerWidth <= 768 ? 'flex' : 'none';
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>
